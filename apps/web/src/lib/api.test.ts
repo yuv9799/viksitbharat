@@ -29,7 +29,7 @@ describe("central API client", () => {
     expect(result.id).toBe("screening-1");
     const requestOptions = fetchMock.mock.calls[0]?.[1];
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "http://localhost:8000/api/v1/health/screening",
+      "/api/v1/health/screening",
     );
     expect(requestOptions?.method).toBe("POST");
     const headers = new Headers(requestOptions?.headers);
@@ -72,12 +72,27 @@ describe("central API client", () => {
     await api.auth.login("worker@example.test", "secret-password");
 
     const [url, options] = fetchMock.mock.calls[0] ?? [];
-    expect(url).toBe("http://localhost:8000/api/v1/auth/login");
+    expect(url).toBe("/api/v1/auth/login");
     expect(options?.body).toBe(
       JSON.stringify({
         email: "worker@example.test",
         password: "secret-password",
       }),
     );
+  });
+
+  it("turns network failures into a readable ApiError", async () => {
+    fetchMock.mockRejectedValue(new TypeError("fetch failed"));
+
+    await expect(request("/water/devices")).rejects.toMatchObject({ status: 0 });
+  });
+
+  it("does not show HTML from a server failure", async () => {
+    fetchMock.mockResolvedValue(new Response("<html>boom</html>", { status: 502 }));
+
+    await expect(request("/water/devices")).rejects.toMatchObject({
+      message: "The service had a problem. Please try again shortly.",
+      status: 502,
+    });
   });
 });

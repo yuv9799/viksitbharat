@@ -1,0 +1,6 @@
+node_modules
+**/.next
+backend/tests
+**/__pycache__
+.env
+.env.*

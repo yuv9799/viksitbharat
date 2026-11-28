@@ -927,3 +927,21 @@ def test_village_admin_user_management_stays_within_village(api_client):
         json={"role": "super_admin"},
     )
     assert elevated.status_code == 403
+
+
+@pytest.mark.parametrize(
+    "email,password",
+    [("a@example.org", "short"), ("a@example.org", "p" * 73), ("no-at-sign", "long-enough-pass")],
+)
+def test_registration_rejects_invalid_credentials(api_client, email, password):
+    client, _ = api_client
+    response = client.post(
+        "/api/v1/auth/register",
+        json={"email": email, "full_name": "T", "role": "resident", "password": password},
+    )
+    assert response.status_code == 422
+
+
+def test_database_health_check(api_client):
+    client, _ = api_client
+    assert client.get("/api/health-check").json()["database"] == "connected"

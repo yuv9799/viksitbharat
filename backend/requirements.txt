@@ -1,29 +1,9 @@
-# GramSakhi AI Backend Dependencies
 fastapi==0.110.0
 uvicorn[standard]==0.27.0
-sqlalchemy[postgresql]==2.0.29
-pydantic==2.8.0
-pydantic-settings==2.2.1
-alembic==1.13.0
+sqlalchemy==2.0.29
 psycopg2-binary==2.9.9
-redis==5.0.1
-celery==5.4.0
-python-multipart==0.0.5
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
-email-validator==2.1.0
-postgis==3.3.2
-# AI/ML dependencies
-scikit-learn==1.5.0
-torch==2.5.0  # optional, add when needed
-# IoT/MQTT dependencies
-paho-mqtt==1.6.1
-# Security
-python-dotenv==1.0.0
-# Monitoring
-structlog==24.1.0
-# Testing
-pytest==8.3.1
-pytest-asyncio==0.23.4
-hypothesis==6.108.0
-httpx==0.28.1
+pydantic==2.8.0
+python-jose[cryptography]==3.5.0
+bcrypt==4.2.1
+python-dotenv==1.0.1
+alembic==1.13.0

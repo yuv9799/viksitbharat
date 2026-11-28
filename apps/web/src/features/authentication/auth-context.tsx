@@ -32,6 +32,17 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
 
+  // Registered for the whole app lifetime, including sessions started after mount.
+  useEffect(() => {
+    const onAuthError = () => {
+      clearAccessToken();
+      setUser(null);
+      setAuthError("Your session has expired. Please sign in again.");
+    };
+    window.addEventListener("auth-error", onAuthError);
+    return () => window.removeEventListener("auth-error", onAuthError);
+  }, []);
+
   useEffect(() => {
     let active = true;
     const token = getAccessToken();
@@ -64,15 +75,8 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
         if (active) setLoading(false);
       });
 
-    const onAuthError = () => {
-      clearAccessToken();
-      setUser(null);
-      setAuthError("Your session has expired. Please sign in again.");
-    };
-    window.addEventListener("auth-error", onAuthError);
     return () => {
       active = false;
-      window.removeEventListener("auth-error", onAuthError);
     };
   }, []);
 

@@ -1,10 +1,31 @@
 """GramSakhi AI - User Schemas"""
 
+import re
 from datetime import datetime
 from typing import Optional, List
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+from typing import Annotated
 from ..models.user import UserRole as DatabaseUserRole
+
+
+def _check_password(value: str) -> str:
+    if len(value) < 8:
+        raise ValueError("Password must be at least 8 characters")
+    if len(value.encode("utf-8")) > 72:
+        raise ValueError("Password must be at most 72 bytes")
+    return value
+
+
+def _check_email(value: str) -> str:
+    value = value.strip()
+    if len(value) > 255 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
+        raise ValueError("Enter a valid email address")
+    return value
+
+
+Password = Annotated[str, AfterValidator(_check_password)]
+Email = Annotated[str, AfterValidator(_check_email)]
 
 
 class UserRole:
@@ -29,12 +50,15 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     """Schema for creating a new user."""
-    password: str = Field(..., description="User password")
+    email: Email
+    full_name: str = Field(..., min_length=1, max_length=255)
+    phone_number: Optional[str] = Field(None, max_length=20)
+    password: Password
 
 
 class UserUpdate(BaseModel):
     """Fields that an authorized village or super administrator may update."""
-    email: Optional[str] = Field(None, min_length=3, max_length=255)
+    email: Optional[Email] = None
     full_name: Optional[str] = Field(None, min_length=1, max_length=255)
     phone_number: Optional[str] = Field(None, max_length=20)
     role: Optional[DatabaseUserRole] = None
@@ -45,9 +69,9 @@ class UserUpdate(BaseModel):
 
 class AdminUserCreate(BaseModel):
     """Fields required to create an account from the admin interface."""
-    email: str = Field(..., min_length=3, max_length=255)
+    email: Email
     full_name: str = Field(..., min_length=1, max_length=255)
-    password: str = Field(..., min_length=8)
+    password: Password
     role: DatabaseUserRole
     phone_number: Optional[str] = Field(None, max_length=20)
     village_id: Optional[UUID] = None

@@ -4,11 +4,14 @@ import os
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from .core.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, DATABASE_URL, REDIS_URL, DEBUG, ENVIRONMENT
+from .core.config import SECRET_KEY, ALGORITHM, ACCESS_TOKEN_EXPIRE_MINUTES, REFRESH_TOKEN_EXPIRE_DAYS, DATABASE_URL, REDIS_URL, DEBUG, ENVIRONMENT, IS_DEPLOYED
 from .core.security import create_access_token, decode_access_token
 from .core.database import get_db, engine, Base
 from .models import audit, disaster, education, health, household, maternal, resident, safety, user, village, water
@@ -31,7 +34,9 @@ from .api.routers import (
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    Base.metadata.create_all(bind=engine)
+    # Deployed databases are managed by migrations only.
+    if not IS_DEPLOYED:
+        Base.metadata.create_all(bind=engine)
     yield
 
 
@@ -61,8 +66,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Trusted host middleware
-app.add_middleware(
+# Trusted host middleware. On Vercel the platform only routes this project's
+# own domains here, so an explicit list is needed only when one is configured.
+if os.getenv("ALLOWED_HOSTS") or not os.getenv("VERCEL"):
+    app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=[
         host.strip()
@@ -101,6 +108,16 @@ async def root():
         "version": "1.0.0",
         "status": "operational"
     }
+
+
+@app.get("/api/health-check", tags=["root"])
+def database_health_check(db: Session = Depends(get_db)):
+    """Confirm that the API can query its database."""
+    try:
+        db.execute(text("select 1 from users limit 1"))
+    except SQLAlchemyError:
+        raise HTTPException(status_code=503, detail="Database is unavailable")
+    return {"success": True, "status": "ok", "database": "connected"}
 
 
 @app.get("/health", tags=["root"])

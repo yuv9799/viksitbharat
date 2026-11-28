@@ -94,6 +94,24 @@ body {
   opacity: 0.65;
 }
 
+.button-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.4rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.65rem;
+  background: #fff;
+  padding: 0.45rem 0.9rem;
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.button-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

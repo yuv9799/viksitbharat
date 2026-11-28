@@ -2,7 +2,7 @@
 
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class VillageType:
@@ -24,6 +24,12 @@ class VillageBase(BaseModel):
     panchayat: Optional[str] = Field(None, description="Panchayat name")
     pincode: Optional[str] = Field(None, description="Postal code")
     total_population: int = Field(0, description="Total population")
+
+    @field_validator("total_population", mode="before")
+    @classmethod
+    def missing_population_is_zero(cls, value):
+        # The column is nullable, so rows created outside the API may hold NULL.
+        return 0 if value is None else value
 
 
 class VillageCreate(VillageBase):

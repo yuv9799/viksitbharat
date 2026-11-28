@@ -99,7 +99,7 @@ export class ApiError extends Error {
 }
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ?? "/api/v1";
 const TOKEN_KEY = "gramsakhi_access_token";
 
 export function getAccessToken(): string | null {
@@ -130,19 +130,31 @@ export async function request<T>(
   }
   headers.set("Accept", "application/json");
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers,
-  });
-  const body = await response.text();
+  let response: Response;
+  let body: string;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+    body = await response.text();
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") throw error;
+    throw new ApiError(
+      "The service could not be reached. Check your connection and try again.",
+      0,
+    );
+  }
 
   if (!response.ok) {
-    if (response.status === 401 && typeof window !== "undefined") {
+    // A 401 without a token is a failed sign-in, not an expired session.
+    if (response.status === 401 && token && typeof window !== "undefined") {
       clearAccessToken();
       window.dispatchEvent(new Event("auth-error"));
     }
 
-    let message = body || `Request failed (${response.status})`;
+    // Never show raw HTML or stack traces from a gateway or server failure.
+    let message =
+      response.status >= 500
+        ? "The service had a problem. Please try again shortly."
+        : `Request failed (${response.status})`;
     if (body) {
       try {
         const errorBody: unknown = JSON.parse(body);
@@ -166,7 +178,7 @@ export async function request<T>(
                 : message;
         }
       } catch {
-        message = body;
+        // Not JSON: keep the safe default message.
       }
     }
     throw new ApiError(message, response.status);
@@ -176,7 +188,11 @@ export async function request<T>(
     return undefined as T;
   }
 
-  return JSON.parse(body) as T;
+  try {
+    return JSON.parse(body) as T;
+  } catch {
+    throw new ApiError("The service returned an unreadable response.", response.status);
+  }
 }
 
 function queryString(params: Record<string, string | number | undefined>): string {
