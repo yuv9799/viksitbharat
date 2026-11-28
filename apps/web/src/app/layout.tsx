@@ -3,8 +3,8 @@ import "@/styles/tailwind.css";
 import { Providers } from "./providers";
 
 export const metadata: Metadata = {
-  title: "GramSakhi AI | Village Health",
-  description: "A secure digital platform for village health services.",
+  title: "GramSakhi AI | Gram Vista Verticals",
+  description: "Integrated solutions for rural development: health, water, safety and village governance.",
 };
 
 export default function RootLayout({

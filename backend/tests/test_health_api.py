@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 import uuid
 
 import pytest
@@ -633,8 +634,8 @@ def test_disaster_alerts_and_shelters_are_scoped_and_persisted(api_client):
             "severity": "high",
             "title": "River flood warning",
             "affected_area": "East settlement",
-            "start_time": "2026-11-27T12:00:00Z",
-            "expires_at": "2026-11-28T12:00:00Z",
+            "start_time": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
+            "expires_at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
         },
     )
     assert alert.status_code == 201
@@ -684,7 +685,7 @@ def test_disaster_alerts_and_shelters_are_scoped_and_persisted(api_client):
             "alert_type": "flood",
             "severity": "high",
             "title": "Unauthorized alert",
-            "start_time": "2026-11-27T12:00:00Z",
+            "start_time": (datetime.now(timezone.utc) - timedelta(days=1)).isoformat(),
         },
     )
     assert forbidden_alert.status_code == 403

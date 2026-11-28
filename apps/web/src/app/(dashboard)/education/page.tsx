@@ -311,7 +311,7 @@ export default function EducationPage() {
                   </div>
                   {canManage && (
                     <button
-                      className="text-xs font-medium text-[#000080] underline"
+                      className="text-xs font-medium text-[var(--brand)] underline"
                       disabled={updateCourse.isPending}
                       onClick={() => updateCourse.mutate({ courseId: course.id, isActive: !course.is_active })}
                       type="button"
@@ -387,7 +387,7 @@ export default function EducationPage() {
                 <p className="mt-1 text-sm text-slate-500">Student records are restricted to school staff.</p>
               </div>
               {progress.data && (
-                <div className="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">
+                <div className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-blue-900">
                   {progress.data.assessment_count} assessment{progress.data.assessment_count === 1 ? "" : "s"}
                   {" · "}
                   {progress.data.average_percentage === null ? "No scored assessments" : `Average ${progress.data.average_percentage}%`}

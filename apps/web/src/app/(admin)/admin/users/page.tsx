@@ -308,7 +308,7 @@ export default function AdminUsersPage() {
                         <td className="py-4">
                           {canManageAccount ? (
                             <details>
-                              <summary className="cursor-pointer font-semibold text-[#000080]">Edit account</summary>
+                              <summary className="cursor-pointer font-semibold text-[var(--brand)]">Edit account</summary>
                               <form className="mt-3 grid min-w-72 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3" onSubmit={(event) => submitUpdate(event, account)}>
                                 <label className="text-xs font-medium">
                                   Full name

@@ -27,7 +27,7 @@ function Metric({
   return (
     <article className="surface min-w-0 p-5">
       <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-3 text-3xl font-bold text-[#000080]">{value.toLocaleString()}</p>
+      <p className="mt-3 text-3xl font-bold text-[var(--brand)]">{value.toLocaleString()}</p>
       {note && <p className="mt-2 text-xs text-slate-500">{note}</p>}
     </article>
   );
@@ -56,7 +56,7 @@ export default function AdminOverviewPage() {
               are not shown in this workspace.
             </p>
           </div>
-          <span className="w-fit rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#000080]">
+          <span className="w-fit rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-[var(--brand)]">
             {user?.role === "super_admin"
               ? "All villages"
               : data?.scope_village_id

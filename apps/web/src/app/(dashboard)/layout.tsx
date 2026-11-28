@@ -4,44 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/features/authentication/auth-context";
-
-const navigation = [
-  { href: "/dashboard", label: "Overview", glyph: "◫" },
-];
-
-const maternalRoles = new Set([
-  "resident",
-  "healthcare_worker",
-  "asha_worker",
-  "doctor",
-  "village_administrator",
-  "super_admin",
-]);
-
-const educationRoles = new Set([
-  "resident",
-  "teacher",
-  "village_administrator",
-  "super_admin",
-]);
-
-const safetyRoles = new Set([
-  "resident",
-  "emergency_responder",
-  "village_administrator",
-  "super_admin",
-]);
-
-const disasterRoles = new Set([
-  "resident",
-  "healthcare_worker",
-  "asha_worker",
-  "doctor",
-  "teacher",
-  "emergency_responder",
-  "village_administrator",
-  "super_admin",
-]);
+import { BrandMark } from "@/features/verticals/brand";
+import { VerticalBanner } from "@/features/verticals/vertical-banner";
+import { allowedModules, learningModule, verticalForPath, verticals } from "@/features/verticals/verticals";
 
 const roleLabels: Record<string, string> = {
   resident: "Resident",
@@ -83,7 +48,7 @@ export default function DashboardLayout({
     return (
       <main className="grid min-h-screen place-items-center bg-[#f5f7fa]">
         <div className="flex items-center gap-3 text-sm text-slate-600" role="status">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-[#000080]" />
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-[var(--brand)]" />
           Verifying your secure session…
         </div>
       </main>
@@ -105,25 +70,12 @@ export default function DashboardLayout({
   if (!user) return null;
 
   const heading = titleFromPath(pathname);
-  const visibleNavigation = [
-    ...navigation,
-    ...(maternalRoles.has(user.role)
-      ? [
-          { href: "/health", label: "AI Health Guardian", glyph: "+" },
-          { href: "/maternal-care", label: "Mother & Child Care", glyph: "M" },
-          { href: "/water", label: "JalRakshak", glyph: "W" },
-        ]
-      : []),
-    ...(educationRoles.has(user.role)
-      ? [{ href: "/education", label: "Digital Learning Hub", glyph: "L" }]
-      : []),
-    ...(safetyRoles.has(user.role)
-      ? [{ href: "/women-safety", label: "NariSuraksha", glyph: "S" }]
-      : []),
-    ...(disasterRoles.has(user.role)
-      ? [{ href: "/disaster-management", label: "DisasterShield", glyph: "D" }]
-      : []),
-  ];
+  const activeVertical = verticalForPath(pathname);
+  const showLearning = learningModule.roles.includes(user.role);
+  const navClass = (active: boolean) =>
+    `flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
+      active ? "bg-emerald-50 text-[var(--brand)]" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+    }`;
   const initials = user.full_name
     .split(/\s+/)
     .map((part) => part[0])
@@ -145,47 +97,46 @@ export default function DashboardLayout({
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="flex h-[4.5rem] items-center gap-3 border-b border-slate-100 px-6">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#000080] text-lg font-bold text-white">
-            G
-          </div>
-          <div>
-            <p className="font-bold leading-5">GramSakhi AI</p>
-            <p className="text-xs text-slate-500">Village services</p>
-          </div>
+        <div className="flex h-[4.5rem] shrink-0 items-center border-b border-slate-100 px-6">
+          <BrandMark />
         </div>
-        <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3 py-6">
-          <p className="px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
-            Workspace
-          </p>
-          {visibleNavigation.map((item) => {
-            const active = pathname === item.href;
+        <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-4">
+          <Link aria-current={pathname === "/dashboard" ? "page" : undefined} className={navClass(pathname === "/dashboard")} href="/dashboard">
+            Overview
+          </Link>
+          {verticals.map((vertical) => {
+            const modules = allowedModules(vertical, user.role).filter(
+              // Governance has its own admin workspace, so one link is enough here.
+              (item) => vertical.id !== "governance" || item.href === "/admin",
+            );
+            if (vertical.modules.length > 0 && modules.length === 0) return null;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                  active
-                    ? "bg-blue-50 text-[#000080]"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                }`}
-              >
-                <span aria-hidden="true" className="grid w-5 place-items-center text-lg">
-                  {item.glyph}
-                </span>
-                {item.label}
-              </Link>
+              <div className="mt-4" key={vertical.id}>
+                <p className="flex items-center gap-2 px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.1em] text-slate-500">
+                  <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: vertical.color }} />
+                  {vertical.title}
+                </p>
+                {modules.map((item) => (
+                  <Link
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={`${navClass(pathname === item.href)} pl-7`}
+                    href={item.href}
+                    key={item.href}
+                  >
+                    {item.title}
+                  </Link>
+                ))}
+                {vertical.modules.length === 0 && <p className="py-1 pl-7 text-xs text-slate-400">Planned</p>}
+              </div>
             );
           })}
-          <div className="mx-3 mt-8 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-semibold text-slate-700">Module rollout</p>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              Health, maternal-care, water, learning, safety and disaster
-              records are connected to the village API. Other modules are not
-              enabled until their workflows are ready.
-            </p>
-          </div>
+          {showLearning && (
+            <div className="mt-4 border-t border-slate-100 pt-3">
+              <Link aria-current={pathname === learningModule.href ? "page" : undefined} className={navClass(pathname === learningModule.href)} href={learningModule.href}>
+                {learningModule.title}
+              </Link>
+            </div>
+          )}
         </nav>
         <div className="border-t border-slate-100 p-4">
           <div className="flex items-center gap-3">
@@ -231,7 +182,7 @@ export default function DashboardLayout({
             {(user.role === "village_administrator" ||
               user.role === "super_admin") && (
               <Link
-                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#000080] hover:bg-blue-50 sm:text-sm"
+                className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[var(--brand)] hover:bg-emerald-50 sm:text-sm"
                 href="/admin"
               >
                 Admin
@@ -244,6 +195,7 @@ export default function DashboardLayout({
           </div>
         </header>
         <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
+          {activeVertical && <VerticalBanner vertical={activeVertical} />}
           {children}
         </main>
       </div>

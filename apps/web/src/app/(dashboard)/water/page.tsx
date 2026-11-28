@@ -279,7 +279,7 @@ export default function WaterPage() {
                 <button
                   className={`w-full rounded-xl border p-4 text-left transition ${
                     selectedDeviceId === device.id
-                      ? "border-blue-300 bg-blue-50"
+                      ? "border-blue-300 bg-emerald-50"
                       : "border-slate-100 hover:border-slate-300"
                   }`}
                   key={device.id}
@@ -495,7 +495,7 @@ export default function WaterPage() {
                 {alerts.data.items.map((device) => (
                   <li className="flex flex-wrap justify-between gap-2 py-3 text-sm" key={device.id}>
                     <button
-                      className="font-medium text-[#000080] underline"
+                      className="font-medium text-[var(--brand)] underline"
                       onClick={() => {
                         setSelectedDeviceId(device.id);
                         setReadingSkip(0);

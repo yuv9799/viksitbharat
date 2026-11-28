@@ -188,7 +188,7 @@ export default function AdminVillagesPage() {
                   {isSuperAdmin && (
                     <div className="flex gap-3">
                       <details>
-                        <summary className="cursor-pointer text-sm font-semibold text-[#000080]">Edit</summary>
+                        <summary className="cursor-pointer text-sm font-semibold text-[var(--brand)]">Edit</summary>
                         <form className="mt-3 grid min-w-64 gap-2 rounded-lg border border-slate-100 bg-slate-50 p-3 sm:min-w-80" onSubmit={(event) => submitUpdate(event, village)}>
                           <label className="text-xs font-medium">
                             Name

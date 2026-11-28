@@ -128,7 +128,7 @@ export default function HealthPage() {
             predict illness.
           </p>
         </div>
-        <div className="rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-medium text-blue-900">
+        <div className="rounded-full border border-blue-100 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-blue-900">
           Connected to the village health API
         </div>
       </section>
@@ -186,7 +186,7 @@ export default function HealthPage() {
                     key={resident.id}
                     className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left transition ${
                       active
-                        ? "border-blue-300 bg-blue-50"
+                        ? "border-blue-300 bg-emerald-50"
                         : "border-slate-100 hover:border-slate-300 hover:bg-slate-50"
                     }`}
                     onClick={() => setSelectedResident(resident.id)}
@@ -205,7 +205,7 @@ export default function HealthPage() {
                         {resident.blood_group ? ` · ${resident.blood_group}` : ""}
                       </span>
                     </span>
-                    {active && <span className="text-xs font-semibold text-[#000080]">Selected</span>}
+                    {active && <span className="text-xs font-semibold text-[var(--brand)]">Selected</span>}
                   </button>
                 );
               })}

@@ -290,7 +290,7 @@ export default function DisasterManagementPage() {
               <h3 className="font-bold">Village shelters</h3>
               <p className="mt-1 text-sm text-slate-500">Recorded locations and capacity</p>
             </div>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-900">
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-blue-900">
               {shelters.data?.total ?? "—"}
             </span>
           </div>
@@ -339,7 +339,7 @@ export default function DisasterManagementPage() {
                   )}
                   {shelter.location_lat !== null && shelter.location_lon !== null && (
                     <a
-                      className="mt-2 inline-block text-xs font-medium text-[#000080] underline"
+                      className="mt-2 inline-block text-xs font-medium text-[var(--brand)] underline"
                       href={`https://www.openstreetmap.org/?mlat=${shelter.location_lat}&mlon=${shelter.location_lon}#map=16/${shelter.location_lat}/${shelter.location_lon}`}
                       rel="noreferrer"
                       target="_blank"

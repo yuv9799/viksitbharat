@@ -1,7 +1,8 @@
 :root {
   --saffron: #ff9933;
   --green: #138808;
-  --navy: #000080;
+  --brand: #0d5c40;
+  --brand-hover: #0a4a33;
   --background: #f5f7fa;
   --surface: #ffffff;
   --primary-text: #172033;
@@ -15,7 +16,7 @@ html {
   color-scheme: light;
   background: var(--background);
   color: var(--primary-text);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
 }
 
 body {
@@ -46,6 +47,10 @@ body {
   background-color: #9ca3af;
 }
 
+.vista-sky {
+  background: linear-gradient(180deg, #e3eff8 0%, #f4f9fc 45%, #e4f1e3 100%);
+}
+
 .surface {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -64,8 +69,8 @@ body {
 }
 
 .field:focus {
-  border-color: var(--navy);
-  outline: 2px solid rgb(0 0 128 / 15%);
+  border-color: var(--brand);
+  outline: 2px solid rgb(13 92 64 / 20%);
 }
 
 .button-primary {
@@ -74,7 +79,7 @@ body {
   justify-content: center;
   min-height: 2.65rem;
   border-radius: 0.65rem;
-  background: var(--navy);
+  background: var(--brand);
   padding: 0.6rem 1rem;
   color: #fff;
   font-weight: 650;
@@ -82,7 +87,7 @@ body {
 }
 
 .button-primary:hover {
-  background: #17177d;
+  background: var(--brand-hover);
 }
 
 .button-primary:active {
@@ -103,7 +108,7 @@ body {
   border-radius: 0.65rem;
   background: #fff;
   padding: 0.45rem 0.9rem;
-  color: var(--navy);
+  color: var(--brand);
   font-weight: 600;
 }
 

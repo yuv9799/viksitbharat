@@ -4,6 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/features/authentication/auth-context";
+import { BrandMark } from "@/features/verticals/brand";
+import { VerticalBanner } from "@/features/verticals/vertical-banner";
+import { verticals } from "@/features/verticals/verticals";
 
 const adminRoles = new Set(["village_administrator", "super_admin"]);
 
@@ -44,15 +47,9 @@ export default function AdminLayout({
     <div className="min-h-screen bg-[#f5f7fa] text-[#172033] lg:flex">
       <aside className="flex w-full flex-col border-b border-slate-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:border-b-0 lg:border-r">
         <div className="flex h-[4.5rem] items-center gap-3 border-b border-slate-100 px-6">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#000080] text-lg font-bold text-white">
-            G
-          </div>
-          <div>
-            <p className="font-bold leading-5">GramSakhi AI</p>
-            <p className="text-xs text-slate-500">Admin command center</p>
-          </div>
+          <BrandMark />
         </div>
-        <nav aria-label="Administration navigation" className="flex gap-2 p-3 lg:flex-1 lg:flex-col lg:py-6">
+        <nav aria-label="Administration navigation" className="flex gap-2 overflow-x-auto p-3 lg:flex-1 lg:flex-col lg:py-6">
           <p className="hidden px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-400 lg:block">
             Administration
           </p>
@@ -63,7 +60,7 @@ export default function AdminLayout({
               aria-current={pathname === link.href ? "page" : undefined}
               className={`rounded-xl px-3 py-3 text-sm font-medium ${
                 pathname === link.href
-                  ? "bg-blue-50 text-[#000080]"
+                  ? "bg-emerald-50 text-[var(--brand)]"
                   : "text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -78,7 +75,7 @@ export default function AdminLayout({
           </p>
           <Link
             href="/dashboard"
-            className="mt-4 inline-flex text-sm font-semibold text-[#000080] hover:underline"
+            className="mt-4 inline-flex text-sm font-semibold text-[var(--brand)] hover:underline"
           >
             ← Back to services
           </Link>
@@ -92,12 +89,13 @@ export default function AdminLayout({
           </div>
           <Link
             href="/dashboard"
-            className="text-sm font-semibold text-[#000080] hover:underline lg:hidden"
+            className="text-sm font-semibold text-[var(--brand)] hover:underline lg:hidden"
           >
             Services
           </Link>
         </header>
         <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8 sm:py-8">
+          <VerticalBanner vertical={verticals.find((vertical) => vertical.id === "governance")!} />
           {children}
         </main>
       </div>
